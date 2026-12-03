@@ -5,6 +5,7 @@ using CostosLaCostena.UI.Edicion;
 namespace CostosLaCostena.UI.Modulos;
 
 /// <summary>Módulo 4: costo total de producción por orden (MPD + MOD + C.I.).</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class CostoProduccionModulo : ModuloEnVivo
 {
     private ResultadoCostos _c = null!;
@@ -101,6 +102,7 @@ public sealed class CostoProduccionModulo : ModuloEnVivo
 }
 
 /// <summary>Módulo 5: costo unitario de producción y precio de venta de las órdenes terminadas.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class CostoUnitarioModulo : ModuloEnVivo
 {
     private ResultadoCostos _c = null!;

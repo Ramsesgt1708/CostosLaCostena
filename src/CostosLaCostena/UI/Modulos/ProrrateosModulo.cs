@@ -5,6 +5,7 @@ using CostosLaCostena.UI.Edicion;
 namespace CostosLaCostena.UI.Modulos;
 
 /// <summary>Módulo 3: prorrateo primario, secundario y final de los cargos indirectos.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class ProrrateosModulo : ModuloEnVivo
 {
     private ResultadoProrrateos _p = null!;

@@ -23,6 +23,9 @@ El ejecutable queda en `publish/CostosLaCostena.exe` (un solo archivo, incluye .
 
 ## Estructura
 
+Para explicar cómo está armado (de dónde salen los datos, qué función calcula cada cosa y cómo
+llega a la pantalla), ver [docs/GUIA_DEL_CODIGO.md](docs/GUIA_DEL_CODIGO.md).
+
 ```
 src/CostosLaCostena/
 ├── Modelo/       Datos de entrada del caso (materias primas, órdenes, departamentos, nómina…)

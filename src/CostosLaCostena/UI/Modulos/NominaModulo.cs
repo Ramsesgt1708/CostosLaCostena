@@ -8,6 +8,7 @@ namespace CostosLaCostena.UI.Modulos;
 /// Módulo 2: nómina general de planta (percepciones, deducciones y neto), sueldos por centro
 /// de costos, asiento contable, cuota de MOD por hora-hombre y MOD por orden.
 /// </summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class NominaModulo : ModuloEnVivo
 {
     private ResultadoNomina _nomina = null!;

@@ -3,6 +3,7 @@ using CostosLaCostena.UI.Controles;
 namespace CostosLaCostena.UI.Modulos;
 
 /// <summary>Lugar reservado para un módulo que todavía no se programa.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class PendienteModulo : UserControl
 {
     public PendienteModulo(params string[] mostrara)
