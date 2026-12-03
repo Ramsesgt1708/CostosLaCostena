@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/CostosLaCostena/CostosLaCostena.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CostosLaCostena.Pruebas/CostosLaCostena.Pruebas.csproj" />
+  </Folder>
 </Solution>

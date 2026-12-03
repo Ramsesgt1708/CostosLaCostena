@@ -15,6 +15,7 @@ public static class CasoLaCostena
             Empresa = "Conservas La Costeña, S. A. de C. V.",
             Producto = "Ensalada de Verduras 410 g",
             Periodo = "Del 01 al 31 de marzo de 2026",
+            InicioPeriodo = new DateOnly(2026, 3, 1),
             Escuela = "Instituto Politécnico Nacional · UPIICSA",
             Materia = "Contabilidad Financiera y de Costos",
             Profesora = "Mtra. Erly Martínez Ramírez",

@@ -1,3 +1,5 @@
+using CostosLaCostena.UI.Controles;
+
 namespace CostosLaCostena.UI;
 
 /// <summary>Crea tablas (DataGridView) con el mismo estilo en todos los módulos.</summary>
@@ -25,21 +27,29 @@ public static class Tablas
             GridColor = Tema.Borde,
             EnableHeadersVisualStyles = false,
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
-            ColumnHeadersHeight = 38,
+            ColumnHeadersHeight = 40,
             ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
+        };
+
+        // Línea celeste bajo los encabezados, como las tablas del documento.
+        tabla.Paint += (_, e) =>
+        {
+            using var linea = new Pen(Tema.Celeste, 2);
+            int y = tabla.ColumnHeadersHeight - 1;
+            e.Graphics.DrawLine(linea, 0, y, tabla.Width, y);
         };
 
         tabla.RowTemplate.Height = 30;
         tabla.HandleCreated += (_, _) => tabla.BeginInvoke(tabla.ClearSelection);
-        tabla.ColumnHeadersDefaultCellStyle.BackColor = Tema.Primario;
-        tabla.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+        tabla.ColumnHeadersDefaultCellStyle.BackColor = Tema.CelesteClaro;
+        tabla.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Primario;
         tabla.ColumnHeadersDefaultCellStyle.Font = Tema.Negrita;
-        tabla.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.Primario;
+        tabla.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.CelesteClaro;
         tabla.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
         tabla.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
         tabla.DefaultCellStyle.Font = Tema.Normal;
         tabla.DefaultCellStyle.ForeColor = Tema.TextoPrincipal;
-        tabla.DefaultCellStyle.SelectionBackColor = Color.FromArgb(214, 232, 222);
+        tabla.DefaultCellStyle.SelectionBackColor = Tema.FilaSeleccion;
         tabla.DefaultCellStyle.SelectionForeColor = Tema.TextoPrincipal;
         tabla.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
         tabla.AlternatingRowsDefaultCellStyle.BackColor = Tema.FilaAlterna;
@@ -58,27 +68,52 @@ public static class Tablas
         return tabla;
     }
 
+    /// <summary>
+    /// Agrega una banda de encabezados agrupados sobre los encabezados normales
+    /// (por ejemplo UNIDADES / COSTOS / VALORES, como en la tarjeta de almacén de clase).
+    /// </summary>
+    public static void AgruparEncabezados(DataGridView tabla, params (int Inicio, int Columnas, string Texto)[] grupos)
+    {
+        const int alturaBanda = 30;
+        tabla.ColumnHeadersHeight = 40 + alturaBanda;
+        tabla.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, alturaBanda, 6, 0);
+        var colorBanda = Tema.Primario;
+
+        tabla.Paint += (_, e) =>
+        {
+            using var fondo = new SolidBrush(colorBanda);
+            using var linea = new Pen(Color.FromArgb(90, Color.White));
+            foreach (var (inicio, columnas, texto) in grupos)
+            {
+                var primera = tabla.GetCellDisplayRectangle(inicio, -1, false);
+                var ultima = tabla.GetCellDisplayRectangle(inicio + columnas - 1, -1, false);
+                var banda = new Rectangle(primera.X, 0, ultima.Right - primera.X, alturaBanda);
+                e.Graphics.FillRectangle(fondo, banda);
+                e.Graphics.DrawLine(linea, banda.X, banda.Bottom - 1, banda.Right, banda.Bottom - 1);
+                e.Graphics.DrawLine(linea, banda.Right - 1, 0, banda.Right - 1, alturaBanda);
+                TextRenderer.DrawText(e.Graphics, texto, Tema.Negrita, banda, Color.White,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            }
+        };
+        tabla.ColumnWidthChanged += (_, _) => tabla.Invalidate();
+        tabla.Scroll += (_, _) => tabla.Invalidate();
+    }
+
     /// <summary>Marca un renglón como total (negritas y fondo).</summary>
     public static void MarcarTotal(DataGridViewRow fila)
     {
         fila.DefaultCellStyle.Font = Tema.Negrita;
-        fila.DefaultCellStyle.BackColor = Color.FromArgb(232, 240, 235);
+        fila.DefaultCellStyle.ForeColor = Tema.Primario;
+        fila.DefaultCellStyle.BackColor = Tema.FilaTotal;
     }
 
-    /// <summary>Encabezado + tabla, listo para acomodarse dentro de un panel.</summary>
-    public static Control ConTitulo(string titulo, Control contenido)
+    /// <summary>Tarjeta con título y contenido (normalmente una tabla).</summary>
+    public static Tarjeta ConTitulo(string titulo, Control contenido, int separacion = 0, Color? acento = null)
     {
-        var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 0, 12) };
-        var etiqueta = new Label
-        {
-            Text = titulo,
-            Dock = DockStyle.Top,
-            Height = 32,
-            Font = Tema.Seccion,
-            ForeColor = Tema.Primario,
-        };
-        panel.Controls.Add(contenido);
-        panel.Controls.Add(etiqueta);
-        return panel;
+        var tarjeta = new Tarjeta(separacion) { Dock = DockStyle.Fill };
+        contenido.Dock = DockStyle.Fill;
+        tarjeta.Controls.Add(contenido);
+        tarjeta.Controls.Add(new TituloSeccion(titulo, acento));
+        return tarjeta;
     }
 }
