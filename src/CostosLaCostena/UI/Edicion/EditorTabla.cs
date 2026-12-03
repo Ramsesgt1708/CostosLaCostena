@@ -35,6 +35,7 @@ public interface IEditorTabla : IRefrescable
     bool AjustarAlto { get; set; }
 }
 
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class EditorTabla<T> : Tarjeta, IEditorTabla where T : class
 {
     private static readonly int AltoFila = Tema.Px(30);

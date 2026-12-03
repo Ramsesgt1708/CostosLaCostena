@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 namespace CostosLaCostena.UI.Controles;
 
 /// <summary>Panel blanco con esquinas redondeadas y sombra suave.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public class Tarjeta : Panel
 {
     /// <summary>Alto de la sombra, ya escalado a la pantalla.</summary>
@@ -55,6 +56,7 @@ public class Tarjeta : Panel
 }
 
 /// <summary>Título de sección con una pastilla roja a la izquierda, como los encabezados del documento.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class TituloSeccion : Label
 {
     public static readonly int Alto = Tema.Px(38);

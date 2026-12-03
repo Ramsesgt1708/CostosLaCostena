@@ -5,6 +5,7 @@ using CostosLaCostena.UI.Edicion;
 namespace CostosLaCostena.UI.Modulos;
 
 /// <summary>Módulo 6: estado de costos de producción y de lo vendido, y estado de resultados.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class EstadoResultadosModulo : ModuloEnVivo
 {
     private ResultadoEstados _e = null!;

@@ -10,6 +10,7 @@ namespace CostosLaCostena.UI.Modulos;
 /// Arriba están los movimientos editables de la materia prima; al cambiarlos (aquí o en
 /// «Datos del caso») las tarjetas se recalculan al instante.
 /// </summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class TarjetasAlmacenModulo : UserControl
 {
     private static readonly int AltoFila = Tablas.AltoFila;

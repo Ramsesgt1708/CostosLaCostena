@@ -5,6 +5,7 @@ using CostosLaCostena.UI.Controles;
 namespace CostosLaCostena.UI.Modulos;
 
 /// <summary>Portada: banner del proyecto, cifras del caso, equipo y cómo usar el sistema.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class InicioModulo : UserControl
 {
     private static readonly Font FuenteBanner = new("Segoe UI Semibold", 20f);

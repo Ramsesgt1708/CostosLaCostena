@@ -6,6 +6,7 @@ using CostosLaCostena.UI.Modulos;
 namespace CostosLaCostena.UI;
 
 /// <summary>Ventana principal: menú de módulos a la izquierda y el módulo activo a la derecha.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class MainForm : Form
 {
     private static readonly Font FuenteMarca = new("Segoe UI Semibold", 13.5f);

@@ -8,6 +8,7 @@ namespace CostosLaCostena.UI.Modulos;
 /// Datos de entrada del caso, agrupados por sección. Todo lo que está en amarillo claro se puede
 /// cambiar; al confirmar un valor, todos los módulos de cálculo se actualizan al instante.
 /// </summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class DatosCasoModulo : UserControl
 {
     private readonly CasoCostos _caso;

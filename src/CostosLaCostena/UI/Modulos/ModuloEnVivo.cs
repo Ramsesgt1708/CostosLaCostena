@@ -13,6 +13,7 @@ public sealed record Indicador(string Titulo, string Valor, Color? Color = null)
 /// debajo, los resultados (que se vuelven a construir con cada cambio) y al final los datos
 /// editables del módulo, que se conservan para no perder lo que se está escribiendo.
 /// </summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public abstract class ModuloEnVivo : UserControl
 {
     protected static readonly int AltoFila = Tablas.AltoFila;

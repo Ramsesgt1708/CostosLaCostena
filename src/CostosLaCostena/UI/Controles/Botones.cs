@@ -7,6 +7,7 @@ namespace CostosLaCostena.UI.Controles;
 /// Botón tipo pastilla para elegir una opción. Los botones con el mismo contenedor
 /// se excluyen entre sí (al marcar uno se desmarcan los demás).
 /// </summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class BotonSegmento : Control
 {
     private bool _marcado;
@@ -86,6 +87,7 @@ public sealed class BotonSegmento : Control
 }
 
 /// <summary>Opción del menú lateral, con ícono (Segoe MDL2 Assets) y barra de color cuando está activa.</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class BotonMenu : Control
 {
     private bool _activo;
@@ -152,6 +154,7 @@ public sealed class BotonMenu : Control
 }
 
 /// <summary>Botón de acción con contorno (por ejemplo «Agregar renglón» o «Restaurar datos»).</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class BotonAccion : Control
 {
     private bool _encima;
@@ -191,6 +194,7 @@ public sealed class BotonAccion : Control
 }
 
 /// <summary>Etiqueta en forma de pastilla (por ejemplo, el periodo en el encabezado).</summary>
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class Pastilla : Control
 {
     private readonly Color _fondo;

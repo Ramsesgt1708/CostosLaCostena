@@ -28,6 +28,7 @@ public interface IRefrescable
     void Refrescar();
 }
 
+[System.ComponentModel.DesignerCategory("Code")]  // se arma en código; no abrir en el diseñador
 public sealed class EditorParametros : Tarjeta, IRefrescable
 {
     private static readonly int AltoRenglon = Tema.Px(40);
