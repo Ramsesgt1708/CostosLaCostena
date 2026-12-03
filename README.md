@@ -10,6 +10,8 @@ por órdenes de producción de la **Ensalada de Verduras 410 g** de Conservas La
   Si Windows muestra "Windows protegió su PC", dar clic en *Más información → Ejecutar de todas formas*
   (aparece porque el ejecutable no tiene firma digital).
 - **Desarrollo:** `dotnet run --project src/CostosLaCostena`
+- **Si ocurre un error:** la aplicación lo avisa sin cerrarse y guarda el detalle en
+  `%LOCALAPPDATA%\CostosLaCostena\errores.log`.
 
 ## Generar el .exe
 
@@ -65,8 +67,22 @@ Cómo está hecho (regla para todos los módulos):
 |---|--------|--------|
 | – | Inicio y datos del caso | Listo |
 | 1 | Tarjetas de almacén (PEPS, UEPS, promedio) | Listo |
-| 2 | Nómina y mano de obra directa | Pendiente |
-| 3 | Prorrateo primario, secundario y final | Pendiente |
-| 4 | Costo total de producción por orden | Pendiente |
-| 5 | Costo unitario y precio de venta | Pendiente |
-| 6 | Estado de resultados | Pendiente |
+| 2 | Nómina (percepciones, deducciones, neto, asiento) y MOD por orden | Listo |
+| 3 | Prorrateo primario, secundario (método directo) y final | Listo |
+| 4 | Costo total de producción por orden | Listo |
+| 5 | Costo unitario, precio de venta y costo de lo vendido | Listo |
+| 6 | Estado de costos de producción y de lo vendido, y estado de resultados | Listo |
+
+## Supuestos de cálculo
+
+- **Nómina:** sueldo normal = trabajadores × salario diario × días trabajados. El ISR y la cuota
+  obrera del IMSS se calculan como porcentaje del total de percepciones (5 % y 2.5 %, que suman
+  los $7,425 de deducciones del proyecto; el documento no separa ambos importes). Tiempo extra,
+  cuota sindical, caja de ahorro y anticipos se capturan por puesto.
+- **Prorrateo secundario:** método directo; cada departamento de servicio se reparte solo entre
+  los productivos (Almacén por kg de materia prima utilizada, Servicios Generales por HM).
+- **Prorrateo final y MOD:** por horas-hombre de cada orden en cada departamento productivo.
+- **Estado de resultados:** ISR y PTU sobre la utilidad de operación, como en el proyecto. Las
+  ventas pueden ser las capturadas ($250,000) o P.V. × unidades vendidas.
+- Con los consumos de papa de la tarjeta (140, 60 y 80 kg) la MPD es $6,400 y la utilidad neta
+  $48,000; el documento usa 130, 90 y 100 kg, por eso sus cifras de MPD y costo difieren.

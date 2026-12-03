@@ -22,8 +22,14 @@ public sealed class CasoCostos
     // Parámetros
     public MetodoValuacion MetodoParaOrdenes { get; set; } = MetodoValuacion.PEPS;
     public decimal MargenUtilidad { get; set; }
+    /// <summary>Días trabajados que se pagan en la nómina del periodo.</summary>
     public int DiasNomina { get; set; }
-    public decimal TasaDeduccionesNomina { get; set; }
+
+    /// <summary>Retención de ISR sobre el total de percepciones.</summary>
+    public decimal TasaIsrNomina { get; set; }
+
+    /// <summary>Cuota obrera del IMSS sobre el total de percepciones.</summary>
+    public decimal TasaImssNomina { get; set; }
     public BaseProrrateo BaseProrrateoFinal { get; set; } = BaseProrrateo.HorasHombre;
 
     // Datos
@@ -62,7 +68,8 @@ public sealed class CasoCostos
         MetodoParaOrdenes = original.MetodoParaOrdenes;
         MargenUtilidad = original.MargenUtilidad;
         DiasNomina = original.DiasNomina;
-        TasaDeduccionesNomina = original.TasaDeduccionesNomina;
+        TasaIsrNomina = original.TasaIsrNomina;
+        TasaImssNomina = original.TasaImssNomina;
         BaseProrrateoFinal = original.BaseProrrateoFinal;
 
         Reemplazar(Equipo, original.Equipo);
@@ -74,7 +81,9 @@ public sealed class CasoCostos
         Reemplazar(CargosIndirectos, original.CargosIndirectos);
         Reemplazar(RepartosServicio, original.RepartosServicio);
 
+        EstadoResultados.OrigenVentas = original.EstadoResultados.OrigenVentas;
         EstadoResultados.VentasNetas = original.EstadoResultados.VentasNetas;
+        EstadoResultados.InventarioInicialTerminados = original.EstadoResultados.InventarioInicialTerminados;
         EstadoResultados.GastosOperacion = original.EstadoResultados.GastosOperacion;
         EstadoResultados.TasaIsr = original.EstadoResultados.TasaIsr;
         EstadoResultados.TasaPtu = original.EstadoResultados.TasaPtu;

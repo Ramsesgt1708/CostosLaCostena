@@ -12,7 +12,7 @@ namespace CostosLaCostena.UI.Modulos;
 /// </summary>
 public sealed class TarjetasAlmacenModulo : UserControl
 {
-    private const int AltoFila = 30;
+    private static readonly int AltoFila = Tablas.AltoFila;
 
     private readonly CasoCostos _caso;
     private readonly Panel _resultados = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Tema.Fondo };
@@ -26,6 +26,7 @@ public sealed class TarjetasAlmacenModulo : UserControl
         _materia = caso.MateriasPrimas[0];
         _metodo = caso.MetodoParaOrdenes;
         BackColor = Tema.Fondo;
+        _resultados.AutoScrollMinSize = new Size(ModuloEnVivo.AnchoMinimo, 0);
 
         Controls.Add(_resultados);
         Controls.Add(CrearSelectores());
@@ -62,26 +63,31 @@ public sealed class TarjetasAlmacenModulo : UserControl
 
     private Control CrearSelectores()
     {
+        // Si los selectores no caben en una línea, pasan a la siguiente.
         var barra = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 54,
-            WrapContents = false,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true,
+            Padding = Tema.Margen(0, 0, 0, 10),
             BackColor = Tema.Fondo,
         };
 
         // Cada grupo va en su propio contenedor para que sus opciones se excluyan solo entre sí.
+        // La etiqueta va dentro de su grupo para que, si no cabe, pase a la siguiente línea junto con sus opciones.
         var materias = Grupo();
+        materias.Controls.Add(Etiqueta("Materia prima:"));
         foreach (var mp in _caso.MateriasPrimas)
             materias.Controls.Add(Opcion(mp.Nombre, mp == _materia, () => { _materia = mp; CrearEditor(); }, Tema.ColorMateria(mp.Clave)));
 
         var metodos = Grupo();
+        metodos.Controls.Add(Etiqueta("Método:"));
         foreach (var metodo in Enum.GetValues<MetodoValuacion>())
             metodos.Controls.Add(Opcion(metodo.Nombre(), metodo == _metodo, () => _metodo = metodo));
 
-        barra.Controls.Add(Etiqueta("Materia prima:"));
+        materias.Margin = Tema.Margen(0, 0, 22, 0);
         barra.Controls.Add(materias);
-        barra.Controls.Add(Etiqueta("Método:", margenIzquierdo: 22));
         barra.Controls.Add(metodos);
         return barra;
     }
@@ -100,7 +106,7 @@ public sealed class TarjetasAlmacenModulo : UserControl
         AutoSize = true,
         Font = Tema.Negrita,
         ForeColor = Tema.TextoSecundario,
-        Margin = new Padding(margenIzquierdo, 9, 10, 0),
+        Margin = Tema.Margen(margenIzquierdo, 9, 10, 0),
     };
 
     private BotonSegmento Opcion(string texto, bool marcado, Action alElegir, Color? punto = null)
@@ -147,7 +153,7 @@ public sealed class TarjetasAlmacenModulo : UserControl
             {
                 Text = "No se pudo elaborar la tarjeta:\n" + ex.Message,
                 Dock = DockStyle.Top,
-                Height = 60,
+                Height = Tema.Px(60),
                 ForeColor = Color.Firebrick,
                 Font = Tema.Negrita,
             });
@@ -160,7 +166,7 @@ public sealed class TarjetasAlmacenModulo : UserControl
             _resultados.Controls.SetChildIndex(_editor, _resultados.Controls.Count - 1);
         }
         _resultados.ResumeLayout();
-        _resultados.AutoScrollPosition = new Point(0, -desplazamiento.Y);
+        _resultados.AutoScrollPosition = new Point(-desplazamiento.X, -desplazamiento.Y);
     }
 
     private DataGridView TablaTarjeta(TarjetaAlmacen t)
@@ -176,7 +182,7 @@ public sealed class TarjetasAlmacenModulo : UserControl
         // Las columnas de números toman el ancho de su contenido; la referencia ocupa lo que sobra.
         foreach (DataGridViewColumn columna in tabla.Columns)
             if (columna.Index != 1) columna.AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
-        tabla.Columns[1].MinimumWidth = 120;
+        tabla.Columns[1].MinimumWidth = Tema.Px(120);
 
         Func<decimal, string> medio = _metodo == MetodoValuacion.Promedio ? Tema.Dinero4 : Tema.Dinero;
 
@@ -236,8 +242,8 @@ public sealed class TarjetasAlmacenModulo : UserControl
         var derecha = Bloque("Inventario final", inventario, filas);
         izquierda.Dock = DockStyle.Fill;
         derecha.Dock = DockStyle.Fill;
-        izquierda.Margin = new Padding(0, 0, 8, 0);
-        derecha.Margin = new Padding(8, 0, 0, 0);
+        izquierda.Margin = Tema.Margen(0, 0, 8, 0);
+        derecha.Margin = Tema.Margen(8, 0, 0, 0);
 
         var columnas = new TableLayoutPanel { Dock = DockStyle.Top, Height = izquierda.Height, ColumnCount = 2, BackColor = Tema.Fondo };
         columnas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
@@ -274,8 +280,8 @@ public sealed class TarjetasAlmacenModulo : UserControl
         Text = $"Las órdenes de producción se costean con {_caso.MetodoParaOrdenes.Nombre()}. " +
                "UEPS se presenta solo con fines académicos: la NIF C-4 y la NIC 2 no lo permiten para valuar inventarios.",
         Dock = DockStyle.Top,
-        Height = 40,
-        Padding = new Padding(4, 0, 0, 0),
+        Height = Tema.Px(40),
+        Padding = Tema.Margen(4, 0, 0, 0),
         Font = Tema.Pequena,
         ForeColor = Tema.TextoSecundario,
     };
@@ -284,7 +290,7 @@ public sealed class TarjetasAlmacenModulo : UserControl
     private Tarjeta Bloque(string titulo, DataGridView tabla, int? filas = null, Color? acento = null)
     {
         const int separacion = 14;
-        int alto = tabla.ColumnHeadersHeight + (filas ?? tabla.Rows.Count) * AltoFila + 2;
+        int alto = tabla.ColumnHeadersHeight + (filas ?? tabla.Rows.Count) * AltoFila + Tema.Px(2);
         tabla.ScrollBars = ScrollBars.None;
         tabla.MouseWheel += DesplazarContenedor;
 
@@ -299,7 +305,7 @@ public sealed class TarjetasAlmacenModulo : UserControl
     {
         if (e is HandledMouseEventArgs h) h.Handled = true;
         int y = -_resultados.AutoScrollPosition.Y - e.Delta;
-        _resultados.AutoScrollPosition = new Point(0, Math.Max(0, y));
+        _resultados.AutoScrollPosition = new Point(-_resultados.AutoScrollPosition.X, Math.Max(0, y));
     }
 
     private static string Cantidad(decimal? valor) => valor is { } v ? Tema.Numero(v) : "";

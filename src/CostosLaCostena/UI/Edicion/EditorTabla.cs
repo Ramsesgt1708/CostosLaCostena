@@ -27,10 +27,18 @@ public sealed class Columna<T>
 /// avisa con <see cref="CasoCostos.NotificarCambio"/> y todas las pantallas recalculan.
 /// Las celdas editables se pintan en amarillo claro.
 /// </summary>
-public sealed class EditorTabla<T> : Tarjeta where T : class
+/// <summary>Lo que los módulos necesitan de cualquier <see cref="EditorTabla{T}"/>.</summary>
+public interface IEditorTabla : IRefrescable
 {
-    private const int AltoFila = 30;
-    private const int AltoBotones = 46;
+    DataGridView Tabla { get; }
+    int AltoSugerido { get; }
+    bool AjustarAlto { get; set; }
+}
+
+public sealed class EditorTabla<T> : Tarjeta, IEditorTabla where T : class
+{
+    private static readonly int AltoFila = Tema.Px(30);
+    private static readonly int AltoBotones = Tema.Px(46);
 
     private readonly CasoCostos _caso;
     private readonly IList<T> _elementos;
@@ -67,9 +75,9 @@ public sealed class EditorTabla<T> : Tarjeta where T : class
     }
 
     public int AltoSugerido =>
-        AltoPara(Tabla.ColumnHeadersHeight + Math.Max(1, _elementos.Count) * AltoFila + 2
+        AltoPara(Tabla.ColumnHeadersHeight + Math.Max(1, _elementos.Count) * AltoFila + Tema.Px(2)
                  + (_crear is not null || _permitirEliminar ? AltoBotones : 0),
-                 conTitulo: true, Padding.Bottom - 16 - Sombra);
+                 conTitulo: true, SeparacionBase);
 
     private DataGridView CrearTabla()
     {
@@ -157,7 +165,7 @@ public sealed class EditorTabla<T> : Tarjeta where T : class
         {
             Dock = DockStyle.Bottom,
             Height = AltoBotones,
-            Padding = new Padding(0, 10, 0, 0),
+            Padding = Tema.Margen(0, 10, 0, 0),
             BackColor = Tema.Superficie,
             WrapContents = false,
         };
@@ -190,7 +198,7 @@ public sealed class EditorTabla<T> : Tarjeta where T : class
         _mensaje.AutoSize = true;
         _mensaje.ForeColor = Tema.Rojo;
         _mensaje.Font = Tema.Negrita;
-        _mensaje.Margin = new Padding(10, 7, 0, 0);
+        _mensaje.Margin = Tema.Margen(10, 7, 0, 0);
         fila.Controls.Add(_mensaje);
         return fila;
     }
@@ -208,6 +216,20 @@ public sealed class EditorTabla<T> : Tarjeta where T : class
         }
         _cargando = false;
         if (AjustarAlto) Height = AltoSugerido;
+    }
+
+    /// <summary>Vuelve a mostrar los valores del modelo (si cambiaron desde otra pantalla o editor).</summary>
+    public void Refrescar()
+    {
+        if (IsDisposed || Tabla.IsCurrentCellInEditMode) return;
+        if (Tabla.Rows.Count != _elementos.Count)
+        {
+            Llenar();
+            return;
+        }
+        _cargando = true;
+        foreach (DataGridViewRow fila in Tabla.Rows) PintarFila(fila);
+        _cargando = false;
     }
 
     private void PintarFila(DataGridViewRow fila, int excepto = -1)

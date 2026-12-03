@@ -72,7 +72,20 @@ public static class EditoresCaso
                 Opciones = () => Nombres<EstadoOrden>(e => e.Nombre()),
                 Asignar = (o, t) => o.Estado = Desde<EstadoOrden>(t, e => e.Nombre()),
             },
-            new() { Titulo = "Unidades (latas)", Mostrar = o => Tema.Numero(o.Unidades), Asignar = (o, t) => o.Unidades = Entrada.Entero(t, 1, 10_000_000) },
+            new() { Titulo = "Unidades (latas)", Mostrar = o => Tema.Numero(o.Unidades), Asignar = (o, t) => o.Unidades = Entrada.Entero(t, 0, 10_000_000) },
+            new()
+            {
+                Titulo = "Unidades vendidas",
+                Mostrar = o => o.Estado == EstadoOrden.Terminada ? Tema.Numero(o.Vendidas) : "—",
+                Asignar = (o, t) =>
+                {
+                    if (o.Estado != EstadoOrden.Terminada) throw new FormatException("Solo las órdenes terminadas se venden.");
+                    int vendidas = Entrada.Entero(t, 0, 10_000_000);
+                    if (vendidas > o.Unidades) throw new FormatException($"No puede ser mayor que las {o.Unidades} latas producidas.");
+                    o.UnidadesVendidas = vendidas == o.Unidades ? null : vendidas;
+                },
+            },
+            new() { Titulo = "Inv. inicial de P.P.", Mostrar = o => Tema.Dinero(o.InventarioInicialProceso), Asignar = (o, t) => o.InventarioInicialProceso = Entrada.NoNegativo(t) },
         ], separacion: separacion);
 
     public static EditorTabla<Puesto> Personal(CasoCostos caso, int separacion = 0) =>
@@ -95,7 +108,7 @@ public static class EditoresCaso
                 Asignar = (p, t) => p.DepartamentoClave = caso.Departamentos.First(d => d.Nombre == t).Clave,
             },
             new() { Titulo = "Trabajadores", Peso = 100, Mostrar = p => p.NumeroTrabajadores.ToString(), Asignar = (p, t) => p.NumeroTrabajadores = Entrada.Entero(t, 0, 10_000) },
-            new() { Titulo = "Sueldo mensual", Peso = 110, Mostrar = p => Tema.Dinero(p.SueldoMensual), Asignar = (p, t) => p.SueldoMensual = Entrada.NoNegativo(t) },
+            new() { Titulo = "Salario diario", Peso = 100, Mostrar = p => Tema.Dinero(p.SalarioDiario), Asignar = (p, t) => p.SalarioDiario = Entrada.NoNegativo(t) },
         ],
         crear: () => new Puesto
         {
@@ -168,37 +181,84 @@ public static class EditoresCaso
             },
         ], separacion: separacion);
 
-    public static EditorParametros Parametros(CasoCostos caso, int separacion = 0)
-    {
-        var er = caso.EstadoResultados;
-        return new EditorParametros("Parámetros del caso", caso,
+    public static EditorParametros Parametros(CasoCostos caso, int separacion = 0) =>
+        new("Parámetros del caso", caso,
         [
             new() { Etiqueta = "Empresa", Mostrar = () => caso.Empresa, Asignar = t => caso.Empresa = Entrada.Texto(t) },
             new() { Etiqueta = "Producto", Mostrar = () => caso.Producto, Asignar = t => caso.Producto = Entrada.Texto(t) },
-            new()
-            {
-                Etiqueta = "Método de valuación para las órdenes",
-                Mostrar = () => caso.MetodoParaOrdenes.Nombre(),
-                Opciones = () => Nombres<MetodoValuacion>(m => m.Nombre()),
-                Asignar = t => caso.MetodoParaOrdenes = Desde<MetodoValuacion>(t, m => m.Nombre()),
-                Ayuda = "Con este método se costea la materia prima de cada orden.",
-            },
-            new()
-            {
-                Etiqueta = "Base del prorrateo final",
-                Mostrar = () => caso.BaseProrrateoFinal.Nombre(),
-                Opciones = () => Nombres<BaseProrrateo>(b => b.Nombre()),
-                Asignar = t => caso.BaseProrrateoFinal = Desde<BaseProrrateo>(t, b => b.Nombre()),
-            },
-            new() { Etiqueta = "Margen de utilidad sobre el costo", Mostrar = () => Tema.Porcentaje(caso.MargenUtilidad), Asignar = t => caso.MargenUtilidad = Entrada.Porcentaje(t), Ayuda = "Ejemplo: 60 %" },
-            new() { Etiqueta = "Días de nómina", Mostrar = () => caso.DiasNomina.ToString(), Asignar = t => caso.DiasNomina = Entrada.Entero(t, 1, 31) },
-            new() { Etiqueta = "Deducciones de nómina (ISR + IMSS)", Mostrar = () => Tema.Porcentaje(caso.TasaDeduccionesNomina), Asignar = t => caso.TasaDeduccionesNomina = Entrada.Porcentaje(t) },
-            new() { Etiqueta = "Ventas netas del periodo", Mostrar = () => Tema.Dinero(er.VentasNetas), Asignar = t => er.VentasNetas = Entrada.NoNegativo(t) },
-            new() { Etiqueta = "Gastos de operación", Mostrar = () => Tema.Dinero(er.GastosOperacion), Asignar = t => er.GastosOperacion = Entrada.NoNegativo(t) },
-            new() { Etiqueta = "ISR", Mostrar = () => Tema.Porcentaje(er.TasaIsr), Asignar = t => er.TasaIsr = Entrada.Porcentaje(t) },
-            new() { Etiqueta = "PTU", Mostrar = () => Tema.Porcentaje(er.TasaPtu), Asignar = t => er.TasaPtu = Entrada.Porcentaje(t) },
+            .. CamposCostos(caso),
+            .. CamposNomina(caso),
+            .. CamposResultados(caso),
         ], separacion);
+
+    public static EditorParametros ParametrosNomina(CasoCostos caso, int separacion = 0) =>
+        new("Parámetros de la nómina", caso, CamposNomina(caso), separacion);
+
+    public static EditorParametros ParametrosCostos(CasoCostos caso, int separacion = 0) =>
+        new("Parámetros del costeo", caso, CamposCostos(caso), separacion);
+
+    public static EditorParametros ParametrosResultados(CasoCostos caso, int separacion = 0) =>
+        new("Datos del estado de resultados", caso, CamposResultados(caso), separacion);
+
+    private static List<Campo> CamposCostos(CasoCostos caso) =>
+    [
+        new()
+        {
+            Etiqueta = "Método de valuación para las órdenes",
+            Mostrar = () => caso.MetodoParaOrdenes.Nombre(),
+            Opciones = () => Nombres<MetodoValuacion>(m => m.Nombre()),
+            Asignar = t => caso.MetodoParaOrdenes = Desde<MetodoValuacion>(t, m => m.Nombre()),
+            Ayuda = "Con este método se costea la materia prima de cada orden.",
+        },
+        new()
+        {
+            Etiqueta = "Base del prorrateo final",
+            Mostrar = () => caso.BaseProrrateoFinal.Nombre(),
+            Opciones = () => Calculos.Prorrateos.BasesFinales.Select(b => b.Nombre()).ToList(),
+            Asignar = t => caso.BaseProrrateoFinal = Desde<BaseProrrateo>(t, b => b.Nombre()),
+        },
+        new() { Etiqueta = "Margen de utilidad sobre el costo", Mostrar = () => Tema.Porcentaje(caso.MargenUtilidad), Asignar = t => caso.MargenUtilidad = Entrada.Porcentaje(t), Ayuda = "P.V. = C.U.P. × (1 + margen). Ejemplo: 60 %" },
+    ];
+
+    private static List<Campo> CamposNomina(CasoCostos caso) =>
+    [
+        new() { Etiqueta = "Días trabajados (nómina)", Mostrar = () => caso.DiasNomina.ToString(), Asignar = t => caso.DiasNomina = Entrada.Entero(t, 1, 31), Ayuda = "Sueldo normal = trabajadores × salario diario × días." },
+        new() { Etiqueta = "Retención de ISR (nómina)", Mostrar = () => Tema.Porcentaje(caso.TasaIsrNomina), Asignar = t => caso.TasaIsrNomina = Entrada.Porcentaje(t), Ayuda = "Sobre el total de percepciones." },
+        new() { Etiqueta = "Cuota obrera IMSS (nómina)", Mostrar = () => Tema.Porcentaje(caso.TasaImssNomina), Asignar = t => caso.TasaImssNomina = Entrada.Porcentaje(t), Ayuda = "Sobre el total de percepciones." },
+    ];
+
+    private static List<Campo> CamposResultados(CasoCostos caso)
+    {
+        var er = caso.EstadoResultados;
+        return
+        [
+            new()
+            {
+                Etiqueta = "Ventas del estado de resultados",
+                Mostrar = () => er.OrigenVentas.Nombre(),
+                Opciones = () => Nombres<OrigenVentas>(o => o.Nombre()),
+                Asignar = t => er.OrigenVentas = Desde<OrigenVentas>(t, o => o.Nombre()),
+                Ayuda = "Capturadas (como en el proyecto) o calculadas con el precio de venta.",
+            },
+            new() { Etiqueta = "Ventas netas capturadas", Mostrar = () => Tema.Dinero(er.VentasNetas), Asignar = t => er.VentasNetas = Entrada.NoNegativo(t) },
+            new() { Etiqueta = "Inv. inicial de producción terminada", Mostrar = () => Tema.Dinero(er.InventarioInicialTerminados), Asignar = t => er.InventarioInicialTerminados = Entrada.NoNegativo(t) },
+            new() { Etiqueta = "Gastos de operación", Mostrar = () => Tema.Dinero(er.GastosOperacion), Asignar = t => er.GastosOperacion = Entrada.NoNegativo(t) },
+            new() { Etiqueta = "ISR", Mostrar = () => Tema.Porcentaje(er.TasaIsr), Asignar = t => er.TasaIsr = Entrada.Porcentaje(t), Ayuda = "Sobre la utilidad de operación." },
+            new() { Etiqueta = "PTU", Mostrar = () => Tema.Porcentaje(er.TasaPtu), Asignar = t => er.TasaPtu = Entrada.Porcentaje(t), Ayuda = "Sobre la utilidad de operación." },
+        ];
     }
+
+    /// <summary>Percepciones y deducciones de cada puesto (formato de nómina).</summary>
+    public static EditorTabla<Puesto> NominaPuestos(CasoCostos caso, int separacion = 0) =>
+        new("Tiempo extra y otras deducciones por puesto (importes del periodo)", caso, caso.Puestos,
+        [
+            new() { Titulo = "Clave", Peso = 70, AlinearIzquierda = true, Mostrar = p => p.Clave },
+            new() { Titulo = "Puesto", Peso = 260, AlinearIzquierda = true, Mostrar = p => p.Nombre },
+            new() { Titulo = "Tiempo extra", Peso = 95, Mostrar = p => Tema.Dinero(p.TiempoExtra), Asignar = (p, t) => p.TiempoExtra = Entrada.NoNegativo(t) },
+            new() { Titulo = "Cuota sindical", Peso = 95, Mostrar = p => Tema.Dinero(p.CuotaSindical), Asignar = (p, t) => p.CuotaSindical = Entrada.NoNegativo(t) },
+            new() { Titulo = "Caja de ahorro", Peso = 95, Mostrar = p => Tema.Dinero(p.CajaAhorro), Asignar = (p, t) => p.CajaAhorro = Entrada.NoNegativo(t) },
+            new() { Titulo = "Anticipo", Peso = 90, Mostrar = p => Tema.Dinero(p.AnticipoSueldos), Asignar = (p, t) => p.AnticipoSueldos = Entrada.NoNegativo(t) },
+        ], separacion: separacion);
 
     private static decimal Horas(CasoCostos caso, string orden, string depto) =>
         caso.HorasHombre.Where(h => h.OrdenId == orden && h.DepartamentoClave == depto).Sum(h => h.Horas);

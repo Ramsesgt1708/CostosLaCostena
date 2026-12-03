@@ -23,7 +23,10 @@ public static class CasoLaCostena
             MetodoParaOrdenes = MetodoValuacion.PEPS,
             MargenUtilidad = 0.60m,
             DiasNomina = 30,
-            TasaDeduccionesNomina = 0.075m, // ISR + IMSS: $7,425 / $99,000
+            // Deducciones de ley del proyecto: ISR + IMSS = $7,425 sobre $99,000 (7.5 %).
+            // El documento no separa los dos importes; se toma 5 % de ISR y 2.5 % de cuota obrera.
+            TasaIsrNomina = 0.05m,
+            TasaImssNomina = 0.025m,
             BaseProrrateoFinal = BaseProrrateo.HorasHombre,
         };
 
@@ -81,15 +84,15 @@ public static class CasoLaCostena
             new Departamento { Clave = "D", Nombre = "Servicios Generales", Tipo = TipoDepartamento.Servicio, MetrosCuadrados = 60, Kilowatts = 25 },
         ]);
 
-        // 2.4 Personal (sueldo bruto mensual por puesto)
+        // 2.4 Personal: salario diario por trabajador (sueldo del puesto / trabajadores / 30 días)
         caso.Puestos.AddRange(
         [
-            new Puesto { Clave = "MOD-01", Nombre = "Operarios de Corte, Selección y Mezclado", Clasificacion = ClasificacionManoObra.Directa, DepartamentoClave = "A", NumeroTrabajadores = 4, SueldoMensual = 24_000m },
-            new Puesto { Clave = "MOD-02", Nombre = "Operarios de Llenado, Sellado y Equipos Térmicos", Clasificacion = ClasificacionManoObra.Directa, DepartamentoClave = "B", NumeroTrabajadores = 5, SueldoMensual = 36_000m },
-            new Puesto { Clave = "MOI-01", Nombre = "Auxiliares y Responsable de Recepción", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "C", NumeroTrabajadores = 2, SueldoMensual = 9_000m },
-            new Puesto { Clave = "MOI-02", Nombre = "Técnicos de Mantenimiento y Auxiliar de Serv. Grales.", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "D", NumeroTrabajadores = 2, SueldoMensual = 15_000m },
-            new Puesto { Clave = "MOI-03", Nombre = "Supervisor de Corte y Mezclado", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "A", NumeroTrabajadores = 1, SueldoMensual = 6_000m },
-            new Puesto { Clave = "MOI-04", Nombre = "Supervisor de Línea de Envasado y Control", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "B", NumeroTrabajadores = 1, SueldoMensual = 9_000m },
+            new Puesto { Clave = "MOD-01", Nombre = "Operarios de Corte, Selección y Mezclado", Clasificacion = ClasificacionManoObra.Directa, DepartamentoClave = "A", NumeroTrabajadores = 4, SalarioDiario = 200m },
+            new Puesto { Clave = "MOD-02", Nombre = "Operarios de Llenado, Sellado y Equipos Térmicos", Clasificacion = ClasificacionManoObra.Directa, DepartamentoClave = "B", NumeroTrabajadores = 5, SalarioDiario = 240m },
+            new Puesto { Clave = "MOI-01", Nombre = "Auxiliares y Responsable de Recepción", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "C", NumeroTrabajadores = 2, SalarioDiario = 150m },
+            new Puesto { Clave = "MOI-02", Nombre = "Técnicos de Mantenimiento y Auxiliar de Serv. Grales.", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "D", NumeroTrabajadores = 2, SalarioDiario = 250m },
+            new Puesto { Clave = "MOI-03", Nombre = "Supervisor de Corte y Mezclado", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "A", NumeroTrabajadores = 1, SalarioDiario = 200m },
+            new Puesto { Clave = "MOI-04", Nombre = "Supervisor de Línea de Envasado y Control", Clasificacion = ClasificacionManoObra.Indirecta, DepartamentoClave = "B", NumeroTrabajadores = 1, SalarioDiario = 300m },
         ]);
 
         // 2.4.3 Horas-Hombre por lote

@@ -6,7 +6,10 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- SystemAware y no PerMonitorV2: con PerMonitorV2, si la ventana está en un monitor con escala
+         distinta a la del sistema, Windows Forms cierra la app al salir de una celda con lista
+         desplegable (el ComboBox se recrea mientras se "estaciona" y falla con el error 1400). -->
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <ApplicationDefaultFont>Segoe UI, 10pt</ApplicationDefaultFont>
 
     <AssemblyName>CostosLaCostena</AssemblyName>

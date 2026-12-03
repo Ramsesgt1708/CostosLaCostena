@@ -11,7 +11,7 @@ public sealed class PendienteModulo : UserControl
 
         var tarjeta = new Tarjeta
         {
-            Size = new Size(660, Tarjeta.AltoPara(mostrara.Length * 28 + 8, conTitulo: true)),
+            Size = new Size(Tema.Px(660), Tarjeta.AltoPara(mostrara.Length * Tema.Px(28) + Tema.Px(8), conTitulo: true)),
             Location = new Point(0, 0),
         };
         tarjeta.Controls.Add(new Label
@@ -20,7 +20,7 @@ public sealed class PendienteModulo : UserControl
             Dock = DockStyle.Fill,
             Font = Tema.Normal,
             ForeColor = Tema.TextoPrincipal,
-            Padding = new Padding(14, 4, 0, 0),
+            Padding = Tema.Margen(14, 4, 0, 0),
         });
         tarjeta.Controls.Add(new TituloSeccion("Módulo en construcción · mostrará:", Tema.Durazno));
         Controls.Add(tarjeta);

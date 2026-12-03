@@ -22,13 +22,21 @@ public sealed class Campo
 /// Formulario de datos sueltos. Los cambios se aplican mientras se escribe:
 /// si el valor es válido se recalcula todo al instante; si no, el campo se marca en rojo.
 /// </summary>
-public sealed class EditorParametros : Tarjeta
+/// <summary>Editor que puede volver a leer el modelo cuando otro editor lo cambia.</summary>
+public interface IRefrescable
 {
-    private const int AltoRenglon = 40;
+    void Refrescar();
+}
+
+public sealed class EditorParametros : Tarjeta, IRefrescable
+{
+    private static readonly int AltoRenglon = Tema.Px(40);
     private static readonly Color FondoError = Color.FromArgb(253, 226, 226);
 
     private readonly CasoCostos _caso;
     private readonly int _renglones;
+    private readonly List<(Campo Campo, Control Control)> _controles = [];
+    private bool _cargando;
 
     public EditorParametros(string titulo, CasoCostos caso, IReadOnlyList<Campo> campos, int separacion = 0)
         : base(separacion)
@@ -42,10 +50,10 @@ public sealed class EditorParametros : Tarjeta
             ColumnCount = 3,
             RowCount = campos.Count,
             BackColor = Tema.Superficie,
-            Padding = new Padding(14, 0, 0, 0),
+            Padding = Tema.Margen(14, 0, 0, 0),
         };
-        tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300));
-        tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260));
+        tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Tema.Px(300)));
+        tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Tema.Px(260)));
         tabla.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
         for (int i = 0; i < campos.Count; i++)
@@ -69,7 +77,9 @@ public sealed class EditorParametros : Tarjeta
                 Font = Tema.Normal,
                 ForeColor = Tema.TextoPrincipal,
             }, 0, i);
-            tabla.Controls.Add(campo.Opciones is null ? CuadroTexto(campo, ayuda) : Lista(campo), 1, i);
+            var control = campo.Opciones is null ? CuadroTexto(campo, ayuda) : Lista(campo);
+            _controles.Add((campo, control));
+            tabla.Controls.Add(control, 1, i);
             tabla.Controls.Add(ayuda, 2, i);
         }
 
@@ -77,25 +87,41 @@ public sealed class EditorParametros : Tarjeta
         Controls.Add(new TituloSeccion(titulo));
     }
 
-    public int AltoSugerido => AltoPara(_renglones * AltoRenglon + 4, conTitulo: true, Padding.Bottom - 16 - Sombra);
+    public int AltoSugerido => AltoPara(_renglones * AltoRenglon + Tema.Px(4), conTitulo: true, SeparacionBase);
+
+    /// <summary>Muestra los valores actuales del modelo (sin tocar el campo que se está escribiendo).</summary>
+    public void Refrescar()
+    {
+        if (IsDisposed) return;
+        _cargando = true;
+        foreach (var (campo, control) in _controles)
+        {
+            if (control.Focused || control.BackColor == FondoError) continue;
+            string valor = campo.Mostrar();
+            if (control is ComboBox lista) lista.SelectedItem = valor;
+            else if (control.Text != valor) control.Text = valor;
+        }
+        _cargando = false;
+    }
 
     private Control CuadroTexto(Campo campo, Label ayuda)
     {
         var cuadro = new TextBox
         {
             Text = campo.Mostrar(),
-            Width = 240,
+            Width = Tema.Px(240),
             Font = Tema.Normal,
             BackColor = Tema.CeldaEditable,
             BorderStyle = BorderStyle.FixedSingle,
             Anchor = AnchorStyles.Left,
-            Margin = new Padding(0, 6, 0, 0),
+            Margin = Tema.Margen(0, 6, 0, 0),
         };
         string textoAyuda = campo.Ayuda;
 
         // Se aplica mientras se escribe, sin esperar a salir del campo.
         cuadro.TextChanged += (_, _) =>
         {
+            if (_cargando) return;
             try
             {
                 campo.Asignar(cuadro.Text);
@@ -124,17 +150,18 @@ public sealed class EditorParametros : Tarjeta
         var lista = new ComboBox
         {
             DropDownStyle = ComboBoxStyle.DropDownList,
-            Width = 240,
+            Width = Tema.Px(240),
             Font = Tema.Normal,
             FlatStyle = FlatStyle.Flat,
             BackColor = Tema.CeldaEditable,
             Anchor = AnchorStyles.Left,
-            Margin = new Padding(0, 6, 0, 0),
+            Margin = Tema.Margen(0, 6, 0, 0),
         };
         foreach (var opcion in campo.Opciones!()) lista.Items.Add(opcion);
         lista.SelectedItem = campo.Mostrar();
         lista.SelectedIndexChanged += (_, _) =>
         {
+            if (_cargando) return;
             if (lista.SelectedItem is not string elegido || elegido == campo.Mostrar()) return;
             campo.Asignar(elegido);
             _caso.NotificarCambio();

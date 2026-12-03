@@ -6,23 +6,31 @@ namespace CostosLaCostena.UI.Controles;
 /// <summary>Panel blanco con esquinas redondeadas y sombra suave.</summary>
 public class Tarjeta : Panel
 {
-    public const int Sombra = 5;
-    private const int Radio = 12;
+    /// <summary>Alto de la sombra, ya escalado a la pantalla.</summary>
+    public static readonly int Sombra = Tema.Px(5);
+    private static readonly int Radio = Tema.Px(12);
     private readonly int _separacion;
 
-    /// <param name="separacion">Espacio libre debajo de la tarjeta (cuando se apilan con Dock = Top).</param>
+    /// <summary>Separación con que se creó la tarjeta, en píxeles a 100 % (sin escalar).</summary>
+    protected int SeparacionBase { get; }
+
+    /// <param name="separacion">Espacio libre debajo de la tarjeta (cuando se apilan con Dock = Top), en píxeles a 100 %.</param>
     public Tarjeta(int separacion = 0)
     {
-        _separacion = separacion;
+        SeparacionBase = separacion;
+        _separacion = Tema.Px(separacion);
         DoubleBuffered = true;
         ResizeRedraw = true;
         BackColor = Tema.Superficie;
-        Padding = new Padding(20, 16, 20, 16 + Sombra + separacion);
+        Padding = new Padding(Tema.Px(20), Tema.Px(16), Tema.Px(20), Tema.Px(16) + Sombra + _separacion);
     }
 
-    /// <summary>Alto total que necesita una tarjeta para mostrar contenido de cierto alto.</summary>
+    /// <summary>
+    /// Alto total que necesita una tarjeta para mostrar contenido de cierto alto.
+    /// <paramref name="altoContenido"/> va en píxeles reales; <paramref name="separacion"/>, a 100 % (como en el constructor).
+    /// </summary>
     public static int AltoPara(int altoContenido, bool conTitulo, int separacion = 0) =>
-        16 + (conTitulo ? TituloSeccion.Alto : 0) + altoContenido + 16 + Sombra + separacion;
+        Tema.Px(16) + (conTitulo ? TituloSeccion.Alto : 0) + altoContenido + Tema.Px(16) + Sombra + Tema.Px(separacion);
 
     protected override void OnPaintBackground(PaintEventArgs e)
     {
@@ -49,7 +57,7 @@ public class Tarjeta : Panel
 /// <summary>Título de sección con una pastilla roja a la izquierda, como los encabezados del documento.</summary>
 public sealed class TituloSeccion : Label
 {
-    public const int Alto = 38;
+    public static readonly int Alto = Tema.Px(38);
 
     public TituloSeccion(string texto, Color? acento = null)
     {
@@ -58,7 +66,7 @@ public sealed class TituloSeccion : Label
         Height = Alto;
         Font = Tema.Seccion;
         ForeColor = Tema.Primario;
-        Padding = new Padding(14, 0, 0, 8);
+        Padding = Tema.Margen(14, 0, 0, 8);
         TextAlign = ContentAlignment.TopLeft;
         Acento = acento ?? Tema.Rojo;
     }
@@ -70,7 +78,7 @@ public sealed class TituloSeccion : Label
     {
         base.OnPaint(e);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        using var ruta = Tema.Redondeado(new RectangleF(0, 3, 4, 18), 2);
+        using var ruta = Tema.Redondeado(new RectangleF(0, Tema.Px(3f), Tema.Px(4f), Tema.Px(18f)), Tema.Px(2f));
         using var brocha = new SolidBrush(Acento);
         e.Graphics.FillPath(brocha, ruta);
     }

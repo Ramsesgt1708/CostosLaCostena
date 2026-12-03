@@ -22,6 +22,12 @@ public enum EstadoOrden
     EnProceso,
 }
 
+public enum OrigenVentas
+{
+    Capturadas,
+    PrecioPorUnidades,
+}
+
 public enum TipoDepartamento
 {
     Productivo,
@@ -69,6 +75,13 @@ public static class Textos
         EstadoOrden.Terminada => "Terminada",
         EstadoOrden.EnProceso => "En proceso",
         _ => e.ToString(),
+    };
+
+    public static string Nombre(this OrigenVentas o) => o switch
+    {
+        OrigenVentas.Capturadas => "Capturadas",
+        OrigenVentas.PrecioPorUnidades => "P.V. × unidades vendidas",
+        _ => o.ToString(),
     };
 
     public static string Nombre(this TipoMovimiento t) => t switch

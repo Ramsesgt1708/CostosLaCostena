@@ -23,9 +23,9 @@ public sealed class BotonSegmento : Control
         _punto = punto;
         Font = Tema.Negrita;
         Cursor = Cursors.Hand;
-        Height = 36;
-        Margin = new Padding(0, 0, 8, 0);
-        Width = TextRenderer.MeasureText(texto, Tema.Negrita).Width + (punto is null ? 36 : 52);
+        Height = Tema.Px(36);
+        Margin = Tema.Margen(0, 0, 8, 8);  // también abajo, por si la barra pasa a dos líneas
+        Width = TextRenderer.MeasureText(texto, Tema.Negrita).Width + Tema.Px(punto is null ? 36 : 52);
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -71,14 +71,15 @@ public sealed class BotonSegmento : Control
             g.DrawPath(borde, ruta);
         }
 
-        int x = 18;
+        int x = Tema.Px(18);
         if (_punto is { } color)
         {
             using var brocha = new SolidBrush(color);
-            g.FillEllipse(brocha, x, Height / 2f - 5, 10, 10);
-            x += 16;
+            float d = Tema.Px(10f);
+            g.FillEllipse(brocha, x, Height / 2f - d / 2, d, d);
+            x += Tema.Px(16);
         }
-        var texto = new Rectangle(x, 0, Width - x - 14, Height);
+        var texto = new Rectangle(x, 0, Width - x - Tema.Px(14), Height);
         TextRenderer.DrawText(g, Text, Font, texto, _marcado ? Color.White : Tema.TextoPrincipal,
             TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
     }
@@ -90,6 +91,7 @@ public sealed class BotonMenu : Control
     private bool _activo;
     private bool _encima;
     private readonly string _icono;
+    private bool _compacto;
 
     public BotonMenu(string texto, string icono)
     {
@@ -98,8 +100,8 @@ public sealed class BotonMenu : Control
         Text = texto;
         _icono = icono;
         Cursor = Cursors.Hand;
-        Height = 42;
-        Margin = new Padding(0, 0, 0, 4);
+        Height = Tema.Px(42);
+        Margin = Tema.Margen(0, 0, 0, 4);
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -107,6 +109,14 @@ public sealed class BotonMenu : Control
     {
         get => _activo;
         set { _activo = value; Invalidate(); }
+    }
+
+    /// <summary>Solo el ícono (menú contraído en ventanas angostas).</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool Compacto
+    {
+        get => _compacto;
+        set { _compacto = value; Invalidate(); }
     }
 
     protected override void OnMouseEnter(EventArgs e) { _encima = true; Invalidate(); base.OnMouseEnter(e); }
@@ -120,21 +130,23 @@ public sealed class BotonMenu : Control
 
         if (_activo || _encima)
         {
-            using var ruta = Tema.Redondeado(new RectangleF(0, 0, Width - 1, Height - 1), 10);
+            using var ruta = Tema.Redondeado(new RectangleF(0, 0, Width - 1, Height - 1), Tema.Px(10f));
             using var brocha = new SolidBrush(Color.FromArgb(_activo ? 38 : 18, Color.White));
             g.FillPath(brocha, ruta);
         }
         if (_activo)
         {
-            using var barra = Tema.Redondeado(new RectangleF(0, 10, 4, Height - 20), 2);
+            using var barra = Tema.Redondeado(new RectangleF(0, Tema.Px(10f), Tema.Px(4f), Height - Tema.Px(20f)), Tema.Px(2f));
             using var brocha = new SolidBrush(Tema.Durazno);
             g.FillPath(brocha, barra);
         }
 
         Color color = _activo ? Color.White : Tema.TextoMenu;
-        TextRenderer.DrawText(g, _icono, Tema.Iconos, new Rectangle(14, 0, 28, Height), color,
+        var zonaIcono = _compacto ? new Rectangle(0, 0, Width, Height) : new Rectangle(Tema.Px(14), 0, Tema.Px(28), Height);
+        TextRenderer.DrawText(g, _icono, Tema.Iconos, zonaIcono, color,
             TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
-        TextRenderer.DrawText(g, Text, _activo ? Tema.Negrita : Tema.Normal, new Rectangle(50, 0, Width - 54, Height), color,
+        if (_compacto) return;
+        TextRenderer.DrawText(g, Text, _activo ? Tema.Negrita : Tema.Normal, new Rectangle(Tema.Px(50), 0, Width - Tema.Px(54), Height), color,
             TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
     }
 }
@@ -153,8 +165,8 @@ public sealed class BotonAccion : Control
         _color = color ?? Tema.Primario;
         Font = Tema.Negrita;
         Cursor = Cursors.Hand;
-        Size = new Size(TextRenderer.MeasureText(texto, Tema.Negrita).Width + 32, 32);
-        Margin = new Padding(0, 0, 8, 0);
+        Size = new Size(TextRenderer.MeasureText(texto, Tema.Negrita).Width + Tema.Px(32), Tema.Px(32));
+        Margin = Tema.Margen(0, 0, 8, 0);
     }
 
     protected override void OnMouseEnter(EventArgs e) { _encima = true; Invalidate(); base.OnMouseEnter(e); }
@@ -192,13 +204,13 @@ public sealed class Pastilla : Control
         _fondo = fondo;
         _texto = colorTexto;
         Font = Tema.Negrita;
-        Size = new Size(TextRenderer.MeasureText(texto, Tema.Negrita).Width + 28, 30);
+        Size = new Size(TextRenderer.MeasureText(texto, Tema.Negrita).Width + Tema.Px(28), Tema.Px(30));
     }
 
     protected override void OnTextChanged(EventArgs e)
     {
         base.OnTextChanged(e);
-        Width = TextRenderer.MeasureText(Text, Tema.Negrita).Width + 28;
+        Width = TextRenderer.MeasureText(Text, Tema.Negrita).Width + Tema.Px(28);
         Invalidate();
     }
 

@@ -40,10 +40,40 @@ public static class Tema
     public static readonly Font Normal = new("Segoe UI", 10f);
     public static readonly Font Negrita = new("Segoe UI Semibold", 10f);
     public static readonly Font Pequena = new("Segoe UI", 9f);
+    public static readonly Font Etiqueta = new("Segoe UI Semibold", 8.5f);
     public static readonly Font Cifra = new("Segoe UI Semibold", 22f);
     public static readonly Font Iconos = new("Segoe MDL2 Assets", 12f);
 
     public static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-MX");
+
+    // ---------- Escala de pantalla ----------
+    // Las medidas del diseño están en píxeles a 100 % (96 DPI). Las fuentes (en puntos) ya crecen
+    // con la escala de Windows; con Px() las medidas fijas crecen igual y nada se corta a 125 % o 150 %.
+    // La app es SystemAware, así que el factor es fijo mientras corre.
+
+    /// <summary>Escala de la pantalla: 1 = 100 %, 1.5 = 150 %.</summary>
+    public static readonly float Escala = CalcularEscala();
+
+    public static int Px(int valor) => (int)Math.Round(valor * Escala);
+    public static float Px(float valor) => valor * Escala;
+    public static Padding Margen(int izquierda, int arriba, int derecha, int abajo) =>
+        new(Px(izquierda), Px(arriba), Px(derecha), Px(abajo));
+    public static Point Punto(int x, int y) => new(Px(x), Px(y));
+    public static Size Tamano(int ancho, int alto) => new(Px(ancho), Px(alto));
+    public static Rectangle Rect(int x, int y, int ancho, int alto) => new(Px(x), Px(y), Px(ancho), Px(alto));
+
+    private static float CalcularEscala()
+    {
+        try
+        {
+            using var g = Graphics.FromHwnd(IntPtr.Zero);
+            return Math.Max(1f, g.DpiX / 96f);
+        }
+        catch
+        {
+            return 1f;
+        }
+    }
 
     public static string Dinero(decimal valor) => valor.ToString("$#,##0.00", Cultura);
     public static string Dinero4(decimal valor) => valor.ToString("$#,##0.0000", Cultura);

@@ -29,7 +29,16 @@ public sealed class DatosCasoModulo : UserControl
             ("Parámetros", Parametros),
         };
 
-        var barra = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 52, WrapContents = false, BackColor = Tema.Fondo };
+        // Si las secciones no caben en una línea, pasan a la siguiente.
+        var barra = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true,
+            Padding = Tema.Margen(0, 0, 0, 8),
+            BackColor = Tema.Fondo,
+        };
         foreach (var (nombre, crear) in secciones)
         {
             var boton = new BotonSegmento(nombre);
@@ -46,23 +55,26 @@ public sealed class DatosCasoModulo : UserControl
     /// <summary>Indica qué se puede editar.</summary>
     internal static Control Leyenda()
     {
-        var leyenda = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = Tema.Fondo };
+        var leyenda = new Panel { Dock = DockStyle.Bottom, Height = Tema.Px(30), BackColor = Tema.Fondo };
         leyenda.Paint += (_, e) =>
         {
             var g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            var muestra = new RectangleF(2, 9, 26, 14);
-            using (var ruta = Tema.Redondeado(muestra, 4))
+            var muestra = new RectangleF(Tema.Px(2f), Tema.Px(9f), Tema.Px(26f), Tema.Px(14f));
+            using (var ruta = Tema.Redondeado(muestra, Tema.Px(4f)))
             using (var fondo = new SolidBrush(Tema.CeldaEditable))
             using (var borde = new Pen(Tema.Amarillo))
             {
                 g.FillPath(fondo, ruta);
                 g.DrawPath(borde, ruta);
             }
+            var zona = new Rectangle(Tema.Px(36), 0, leyenda.Width - Tema.Px(36), leyenda.Height);
             TextRenderer.DrawText(g,
                 "Las celdas en amarillo claro se pueden editar. Los cálculos de todos los módulos se actualizan al instante mientras escribes.",
-                Tema.Pequena, new Point(36, 7), Tema.TextoSecundario);
+                Tema.Pequena, zona, Tema.TextoSecundario,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
         };
+        leyenda.Resize += (_, _) => leyenda.Invalidate();
         return leyenda;
     }
 
@@ -85,7 +97,7 @@ public sealed class DatosCasoModulo : UserControl
             var tarjeta = EditoresCaso.Movimientos(_caso, mp);
             tarjeta.Dock = DockStyle.Fill;
             bool primera = columnas.Controls.Count == 0;
-            tarjeta.Margin = new Padding(primera ? 0 : 8, 0, primera ? 8 : 0, 0);
+            tarjeta.Margin = Tema.Margen(primera ? 0 : 8, 0, primera ? 8 : 0, 0);
             columnas.Controls.Add(tarjeta);
         }
         return columnas;

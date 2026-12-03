@@ -5,6 +5,10 @@ namespace CostosLaCostena.UI;
 /// <summary>Crea tablas (DataGridView) con el mismo estilo en todos los módulos.</summary>
 public static class Tablas
 {
+    /// <summary>Alto de cada renglón y de los encabezados, ya escalados a la pantalla.</summary>
+    public static readonly int AltoFila = Tema.Px(30);
+    public static readonly int AltoEncabezado = Tema.Px(40);
+
     /// <summary>
     /// Tabla de solo lectura. La primera columna se alinea a la izquierda y las demás a la derecha
     /// (cantidades e importes); usa <paramref name="columnasTexto"/> para otras columnas de texto.
@@ -27,31 +31,31 @@ public static class Tablas
             GridColor = Tema.Borde,
             EnableHeadersVisualStyles = false,
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
-            ColumnHeadersHeight = 40,
+            ColumnHeadersHeight = AltoEncabezado,
             ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
         };
 
         // Línea celeste bajo los encabezados, como las tablas del documento.
         tabla.Paint += (_, e) =>
         {
-            using var linea = new Pen(Tema.Celeste, 2);
+            using var linea = new Pen(Tema.Celeste, Tema.Px(2f));
             int y = tabla.ColumnHeadersHeight - 1;
             e.Graphics.DrawLine(linea, 0, y, tabla.Width, y);
         };
 
-        tabla.RowTemplate.Height = 30;
+        tabla.RowTemplate.Height = AltoFila;
         tabla.HandleCreated += (_, _) => tabla.BeginInvoke(tabla.ClearSelection);
         tabla.ColumnHeadersDefaultCellStyle.BackColor = Tema.CelesteClaro;
         tabla.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Primario;
         tabla.ColumnHeadersDefaultCellStyle.Font = Tema.Negrita;
         tabla.ColumnHeadersDefaultCellStyle.SelectionBackColor = Tema.CelesteClaro;
-        tabla.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        tabla.ColumnHeadersDefaultCellStyle.Padding = Tema.Margen(6, 0, 6, 0);
         tabla.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
         tabla.DefaultCellStyle.Font = Tema.Normal;
         tabla.DefaultCellStyle.ForeColor = Tema.TextoPrincipal;
         tabla.DefaultCellStyle.SelectionBackColor = Tema.FilaSeleccion;
         tabla.DefaultCellStyle.SelectionForeColor = Tema.TextoPrincipal;
-        tabla.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+        tabla.DefaultCellStyle.Padding = Tema.Margen(6, 0, 6, 0);
         tabla.AlternatingRowsDefaultCellStyle.BackColor = Tema.FilaAlterna;
 
         for (int i = 0; i < columnas.Length; i++)
@@ -74,9 +78,9 @@ public static class Tablas
     /// </summary>
     public static void AgruparEncabezados(DataGridView tabla, params (int Inicio, int Columnas, string Texto)[] grupos)
     {
-        const int alturaBanda = 30;
-        tabla.ColumnHeadersHeight = 40 + alturaBanda;
-        tabla.ColumnHeadersDefaultCellStyle.Padding = new Padding(6, alturaBanda, 6, 0);
+        int alturaBanda = Tema.Px(30);
+        tabla.ColumnHeadersHeight = AltoEncabezado + alturaBanda;
+        tabla.ColumnHeadersDefaultCellStyle.Padding = new Padding(Tema.Px(6), alturaBanda, Tema.Px(6), 0);
         var colorBanda = Tema.Primario;
 
         tabla.Paint += (_, e) =>
